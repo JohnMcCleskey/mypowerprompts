@@ -4,9 +4,11 @@ import { notFound } from "next/navigation";
 import { CopyButton } from "@/components/CopyButton";
 import { ItemHeader } from "@/components/ItemHeader";
 import { Markdown } from "@/components/Markdown";
+import { VerifiedPassControl } from "@/components/VerifiedPassControl";
 import { getPack, getPacks } from "@/lib/content";
 import { titleCase } from "@/lib/kinds";
 import { shareMetadata } from "@/lib/seo";
+import { extractKitSyntheticExample } from "@/lib/verified-pass";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -44,6 +46,11 @@ export default async function PackPage({ params, searchParams }: PageProps) {
   const current = pack.files.find((item) => item.name === file) ?? pack.files.find((item) => item.name === pack.leadFile) ?? pack.files[0];
   if (!current) notFound();
   const path = `/packs/${pack.id}`;
+  const examplesFile =
+    pack.id === "verified-ai-outcomes-kit"
+      ? pack.files.find((item) => item.name === "EXAMPLES.md")
+      : undefined;
+  const syntheticExample = examplesFile ? extractKitSyntheticExample(examplesFile.content) : null;
 
   return (
     <article className="reading">
@@ -71,6 +78,7 @@ export default async function PackPage({ params, searchParams }: PageProps) {
           {pack.variables.map((variable) => variable.label).join(" · ")}
         </div>
       ) : null}
+      {syntheticExample ? <VerifiedPassControl example={syntheticExample} /> : null}
       <nav className="file-tabs" aria-label="Pack files">
         {pack.files.map((item) => (
           <Link

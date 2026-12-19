@@ -54,7 +54,9 @@ A complete end-to-end example you can copy and compare against your own outputâ€
     "baseline": "14% across 50 synthetic PO fixtures",
     "target": "<= 4% on frozen scenario checks",
     "retest_window_days": 14,
-    "cost_budget_usd": 10
+    "cost_budget_usd": 10,
+    "minutes": 6,
+    "model_cost_usd": 0.85
   },
   "purpose": {
     "economic_driver": "Cut manual invoice reconciliation hours and rounding write-offs",
@@ -109,6 +111,7 @@ A complete end-to-end example you can copy and compare against your own outputâ€
       "kind": "deterministic_test",
       "locator": "tests/synthetic/po-math.frozen.test.js",
       "status": "present",
+      "runtime_seconds": 38,
       "summary": "Frozen deterministic check (<60s) over 50 synthetic PO line items"
     },
     {
@@ -133,8 +136,14 @@ A complete end-to-end example you can copy and compare against your own outputâ€
   "commitSha": "af54d3c00123456789abcdef0123456789abcdef",
   "verdict": "pass_synthetic",
   "outcomeStatus": "draft",
+  "hasFrozenTest": true,
+  "frozenRuntimeSeconds": 38,
   "hasNegativeProof": true,
   "readyForDeployerGate": true,
+  "costPerVerifiedPass": {
+    "modelCostUsd": 0.85,
+    "minutes": 6
+  },
   "nextStage": "sealed_cani_retest",
   "presentEvidenceIds": ["EV-DET-1", "EV-NEG-1"],
   "missingEvidenceIds": [],

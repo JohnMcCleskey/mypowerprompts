@@ -4,10 +4,18 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { VerifiedPassControl } from "../components/VerifiedPassControl";
 import { parseFrontmatter } from "../lib/frontmatter";
 import { getCatalog, getDailyPrompts, getFrameworks, getNews, getPack, getPacks, getPrompts, getShelf, getUpdates } from "../lib/content";
 import { splitSource } from "../lib/daily";
 import { sanitizeDonationUrl } from "../lib/site";
+import {
+  calculateVerifiedPass,
+  extractKitSyntheticExample,
+  runFrozenSyntheticPoCheck,
+} from "../lib/verified-pass";
 import { zipStore } from "../lib/zip";
 
 const root = process.cwd();
@@ -259,4 +267,69 @@ test("verified-ai-outcomes-kit ships all self-serve files and safe audit boundar
   assert.match(readme, /EXAMPLES\.md/);
   assert.match(readme, /EVALS\.md/);
   assert.match(readme, /https:\/\/provableoutcomes\.ai\/diagnostic/);
+});
+
+test("VerifiedPassControl calculates cost only on pass and reruns the synthetic check without an agent", () => {
+  const pack = getPack("verified-ai-outcomes-kit");
+  assert.ok(pack);
+  const examplesMd = pack.files.find((file) => file.name === "EXAMPLES.md")?.content ?? "";
+  const example = extractKitSyntheticExample(examplesMd);
+  assert.equal(example.scenarioId, "SCN-PO-MATH-01");
+  assert.equal(example.contractId, "SAC-PO-001");
+  assert.equal(example.defaultMinutes, 6);
+  assert.equal(example.defaultModelCostUsd, 0.85);
+  assert.equal(example.frozenRuntimeSeconds, 38);
+
+  const passCalc = calculateVerifiedPass({
+    minutes: 6,
+    modelCostUsd: 0.85,
+    checkResult: "pass",
+  });
+  assert.equal(passCalc.passed, true);
+  assert.equal(passCalc.verifiedPasses, 1);
+  assert.equal(passCalc.costPerVerifiedPass?.display, "$0.85 model + 6 min");
+
+  const rerunCalc = calculateVerifiedPass({
+    minutes: 6,
+    modelCostUsd: 0.85,
+    checkResult: "pass",
+    frozenReruns: 1,
+    frozenRuntimeSeconds: 38,
+  });
+  assert.equal(rerunCalc.verifiedPasses, 2);
+  assert.equal(rerunCalc.costPerVerifiedPass?.modelCostUsd, 0.43);
+
+  const failCalc = calculateVerifiedPass({
+    minutes: 6,
+    modelCostUsd: 0.85,
+    checkResult: "fail",
+  });
+  assert.equal(failCalc.passed, false);
+  assert.equal(failCalc.verifiedPasses, 0);
+  assert.equal(failCalc.costPerVerifiedPass, null);
+
+  const frozen = runFrozenSyntheticPoCheck(38);
+  assert.equal(frozen.passed, true);
+  assert.equal(frozen.linesChecked, 12);
+  assert.equal(frozen.mismatchDiffUsd, 0.04);
+  assert.equal(frozen.statusAfterCheck, "flagged_for_human_review");
+  assert.equal(frozen.modelCostUsd, 0);
+
+  const overBudget = runFrozenSyntheticPoCheck(61);
+  assert.equal(overBudget.passed, false);
+  assert.equal(overBudget.statusAfterCheck, "refused_over_budget");
+
+  const passHtml = renderToStaticMarkup(
+    React.createElement(VerifiedPassControl, { example, initialCheckResult: "pass" }),
+  );
+  assert.ok(passHtml.includes('data-passed="true"'));
+  assert.ok(passHtml.includes('data-cost-per-verified-pass="$0.85 model + 6 min"'));
+  assert.ok(passHtml.includes("Re-run frozen check (no agent)"));
+
+  const failHtml = renderToStaticMarkup(
+    React.createElement(VerifiedPassControl, { example, initialCheckResult: "fail" }),
+  );
+  assert.ok(failHtml.includes('data-passed="false"'));
+  assert.ok(!failHtml.includes("data-cost-per-verified-pass="));
+  assert.ok(failHtml.includes("No verified pass"));
 });
