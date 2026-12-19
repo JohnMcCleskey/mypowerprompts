@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { parseFrontmatter } from "../lib/frontmatter";
-import { getCatalog, getDailyPrompts, getFrameworks, getNews, getPacks, getPrompts, getShelf, getUpdates } from "../lib/content";
+import { getCatalog, getDailyPrompts, getFrameworks, getNews, getPack, getPacks, getPrompts, getShelf, getUpdates } from "../lib/content";
 import { splitSource } from "../lib/daily";
 import { sanitizeDonationUrl } from "../lib/site";
 import { zipStore } from "../lib/zip";
@@ -19,7 +19,7 @@ test("catalog has the public shelf", () => {
   const updates = getUpdates();
   assert.equal(prompts.length, 120);
   assert.equal(frameworks.length, 12);
-  assert.equal(packs.length, 9);
+  assert.equal(packs.length, 10);
   assert.equal(new Set(prompts.map((prompt) => prompt.slug)).size, 120);
   assert.ok(prompts.every((prompt) => prompt.title && prompt.description && prompt.body));
   assert.ok(frameworks.every((framework) => framework.practicePrompt.length > 0));
@@ -136,4 +136,51 @@ test("the tree has no secrets or private project files", () => {
   assert.match(gitignore, /^\.env\*$/m);
   assert.match(gitignore, /^!\.env\.example$/m);
   assert.match(gitignore, /^\.next$/m);
+});
+
+test("verified-ai-outcomes-kit ships all self-serve files and safe audit boundaries", () => {
+  const pack = getPack("verified-ai-outcomes-kit");
+  assert.ok(pack);
+  assert.equal(pack.leadFile, "PROMPT.md");
+  assert.deepEqual(
+    pack.files.map((file) => file.name),
+    [
+      "PROMPT.md",
+      "README.md",
+      "CONTEXT-RULES.md",
+      "EXPLORE-THEN-FREEZE.md",
+      "READ-ONLY-AUDIT.md",
+      "pack.json",
+    ],
+  );
+
+  const byName = new Map(pack.files.map((file) => [file.name, file.content]));
+  const contextRules = byName.get("CONTEXT-RULES.md") ?? "";
+  assert.match(contextRules, /\bwriter\b/);
+  assert.match(contextRules, /\bauditor\b/);
+  assert.match(contextRules, /\bdeployer\b/);
+  assert.match(contextRules, /synthetic fixtures/i);
+  assert.match(contextRules, /40-character/);
+
+  const rpmPrompt = byName.get("PROMPT.md") ?? "";
+  assert.match(rpmPrompt, /Result:/);
+  assert.match(rpmPrompt, /Purpose:/);
+  assert.match(rpmPrompt, /Scenario Contract/);
+  assert.match(rpmPrompt, /forbidden_writes/);
+
+  const freezePrompt = byName.get("EXPLORE-THEN-FREEZE.md") ?? "";
+  assert.match(freezePrompt, /<60s|60 seconds/i);
+  assert.match(freezePrompt, /pr_gate/);
+  assert.match(freezePrompt, /integration/);
+  assert.match(freezePrompt, /release_verification/);
+  assert.match(freezePrompt, /nightly/);
+
+  const auditPrompt = byName.get("READ-ONLY-AUDIT.md") ?? "";
+  assert.match(auditPrompt, /synthetic_only/);
+  assert.match(auditPrompt, /explicit_unknowns/);
+  assert.match(auditPrompt, /negative_proof/);
+  assert.match(auditPrompt, /commit_sha/);
+
+  const readme = byName.get("README.md") ?? "";
+  assert.match(readme, /https:\/\/provableoutcomes\.ai\/diagnostic/);
 });

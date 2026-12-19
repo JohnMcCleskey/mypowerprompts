@@ -1,0 +1,44 @@
+{
+  "id": "verified-ai-outcomes-kit",
+  "version": "1.0.0",
+  "type": "workflow",
+  "title": "Verified AI Outcomes Kit",
+  "summary": "Self-serve context rules, RPM scenario contracts, explore-then-freeze verification, and read-only safe audits to close real AI workflow gaps without a meeting.",
+  "categories": [
+    "operations-intelligence",
+    "workflows",
+    "verification"
+  ],
+  "tags": [
+    "verification",
+    "scenario-contracts",
+    "audit",
+    "playwright",
+    "agents",
+    "operations"
+  ],
+  "maturity": "stable",
+  "author": "Power Prompts",
+  "recommendedModels": [
+    "openai",
+    "anthropic",
+    "gemini"
+  ],
+  "variables": [
+    {
+      "key": "workflow_name",
+      "label": "One AI-assisted workflow with a function or efficiency gap",
+      "required": true
+    },
+    {
+      "key": "baseline_metric",
+      "label": "Current baseline number (hours, rework rate, turnaround, or cost)",
+      "required": true
+    },
+    {
+      "key": "commit_sha",
+      "label": "Exact 40-character git commit SHA (for the read-only audit step)",
+      "required": false
+    }
+  ]
+}
