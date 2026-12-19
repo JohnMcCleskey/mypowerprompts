@@ -6,6 +6,7 @@
       "description": "Portable packs for auditing workflows, scouting frontier capabilities, and mapping automation opportunities.",
       "packs": [
         "operating-system-sprint",
+        "verified-ai-outcomes-kit",
         "self-improving-work-loop",
         "ops-optimization-auditor",
         "frontier-capability-scout",
