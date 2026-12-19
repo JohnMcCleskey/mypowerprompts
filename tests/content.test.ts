@@ -147,14 +147,34 @@ test("verified-ai-outcomes-kit ships all self-serve files and safe audit boundar
     [
       "PROMPT.md",
       "README.md",
+      "SPRINT.md",
       "CONTEXT-RULES.md",
       "EXPLORE-THEN-FREEZE.md",
       "READ-ONLY-AUDIT.md",
+      "EXAMPLES.md",
+      "EVALS.md",
       "pack.json",
     ],
   );
 
   const byName = new Map(pack.files.map((file) => [file.name, file.content]));
+  const manifest = JSON.parse(byName.get("pack.json") ?? "{}");
+  assert.equal(manifest.toolProfile?.preferredAccess, "read-only-first");
+  assert.equal(manifest.toolProfile?.mode, "provider-agnostic");
+  assert.deepEqual(
+    manifest.exports?.map((entry: { path: string }) => entry.path),
+    [
+      "PROMPT.md",
+      "README.md",
+      "SPRINT.md",
+      "CONTEXT-RULES.md",
+      "EXPLORE-THEN-FREEZE.md",
+      "READ-ONLY-AUDIT.md",
+      "EXAMPLES.md",
+      "EVALS.md",
+    ],
+  );
+
   const contextRules = byName.get("CONTEXT-RULES.md") ?? "";
   assert.match(contextRules, /\bwriter\b/);
   assert.match(contextRules, /\bauditor\b/);
@@ -181,6 +201,62 @@ test("verified-ai-outcomes-kit ships all self-serve files and safe audit boundar
   assert.match(auditPrompt, /negative_proof/);
   assert.match(auditPrompt, /commit_sha/);
 
+  const sprint = byName.get("SPRINT.md") ?? "";
+  assert.match(sprint, /10-Minute Run Sheet/i);
+  assert.match(sprint, /0–2/);
+  assert.match(sprint, /2–5/);
+  assert.match(sprint, /5–8/);
+  assert.match(sprint, /8–10/);
+  assert.match(sprint, /CONTEXT-RULES\.md/);
+  assert.match(sprint, /PROMPT\.md/);
+  assert.match(sprint, /EXPLORE-THEN-FREEZE\.md/);
+  assert.match(sprint, /READ-ONLY-AUDIT\.md/);
+
+  const examples = byName.get("EXAMPLES.md") ?? "";
+  const jsonBlocks = [...examples.matchAll(/```json\n([\s\S]*?)\n```/g)].map((match) => JSON.parse(match[1]));
+  assert.equal(jsonBlocks.length, 3);
+
+  const [scenario, auditContract, evalOutput] = jsonBlocks;
+  assert.match(scenario.id, /^SCN-[A-Z0-9-]+$/);
+  assert.ok(scenario.preconditions.length >= 1);
+  assert.ok(scenario.inputs.length >= 1);
+  assert.ok(scenario.expected_state.length >= 1);
+  assert.ok(scenario.required_artifacts.length >= 1);
+  assert.ok(scenario.forbidden_writes.length >= 1);
+  assert.ok(scenario.max_runtime_seconds <= 60);
+
+  assert.match(auditContract.id, /^SAC-[A-Z0-9-]+$/);
+  assert.ok(auditContract.result.retest_window_days >= 14);
+  assert.ok(auditContract.purpose?.decision_owner);
+  assert.equal(auditContract.scenario_contract.id, scenario.id);
+  const { writer, auditor, deployer } = auditContract.roles;
+  assert.notEqual(writer, auditor);
+  assert.notEqual(auditor, deployer);
+  assert.notEqual(writer, deployer);
+  assert.equal(auditContract.isolation.fixture_mode, "synthetic_only");
+  assert.equal(auditContract.isolation.synthetic_fixtures_only, true);
+  assert.equal(auditContract.isolation.prod_credentials_present, false);
+  assert.equal(auditContract.isolation.live_pii_present, false);
+  assert.equal(auditContract.isolation.outbound_writes_disabled, true);
+  assert.match(auditContract.provenance.commit_sha, /^[0-9a-f]{40}$/);
+  const evidenceKinds = auditContract.required_evidence.map((item: { kind: string }) => item.kind);
+  assert.ok(evidenceKinds.includes("deterministic_test"));
+  assert.ok(evidenceKinds.includes("negative_proof"));
+  assert.ok(auditContract.explicit_unknowns.length >= 1);
+
+  assert.equal(evalOutput.verdict, "pass_synthetic");
+  assert.equal(evalOutput.outcomeStatus, "draft");
+  assert.match(examples, /blocked_missing_evidence/);
+  assert.match(examples, /\bfail\b/);
+
+  const evals = byName.get("EVALS.md") ?? "";
+  assert.match(evals, /Happy-path checks/i);
+  assert.match(evals, /Edge cases/i);
+  assert.match(evals, /Failure cases/i);
+
   const readme = byName.get("README.md") ?? "";
+  assert.match(readme, /SPRINT\.md/);
+  assert.match(readme, /EXAMPLES\.md/);
+  assert.match(readme, /EVALS\.md/);
   assert.match(readme, /https:\/\/provableoutcomes\.ai\/diagnostic/);
 });

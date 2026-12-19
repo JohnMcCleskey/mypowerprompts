@@ -1,17 +1,21 @@
 # Verified AI Outcomes Kit
 
-A free, self-serve kit for teams already using AI tools or coding agents who still have gaps in reliability, context handoffs, or measured efficiency. You can copy, adapt, and run the entire loop internally with no meeting, login, or tool purchase.
+A free, self-serve kit for teams already using AI tools or coding agents who still have gaps in reliability, context handoffs, or measured efficiency. Copy it, follow the 10-minute run sheet, and finish one workflow in a single sitting—with no meeting, login, or tool purchase.
+
+## Start here
+
+- **Finish one workflow in 10 minutes:** open `SPRINT.md` for the minute-by-minute run sheet.
+- **See a filled synthetic example:** open `EXAMPLES.md` for a complete Scenario Contract (`SCN-*`), Safe Audit Contract (`SAC-*`), and expected `draft` evaluator output.
+- **Check your work:** open `EVALS.md` for happy-path checks, edge cases, and failure conditions.
 
 ## Run order
 
-1. **`CONTEXT-RULES.md`** — Drop into `AGENTS.md`, `CLAUDE.md`, or `.cursorrules` so every session loads only canonical context, separates `writer` / `auditor` / `deployer` roles, keeps tests on synthetic fixtures, and hands off with an exact 40-character commit SHA.
+1. **`CONTEXT-RULES.md`** — Drop into `AGENTS.md`, `CLAUDE.md`, or `.cursorrules` so sessions load only canonical context, separate `writer` / `auditor` / `deployer`, stay on synthetic fixtures, and hand off with an exact 40-character commit SHA.
 2. **`PROMPT.md`** — Turn one gap into a locked RPM outcome (`Result`, `Purpose`, `Massive Action Plan`) and a machine-checkable Scenario Contract (`SCN-*`).
-3. **`EXPLORE-THEN-FREEZE.md`** — Reproduce the bug or unverified transition once with an agent, freeze the verified path into a fast (`<60s`) deterministic test with a negative proof, and place it in a 4-tier CI budget.
+3. **`EXPLORE-THEN-FREEZE.md`** — Reproduce the gap once with an agent, freeze the verified path into a fast (`<60s`) deterministic test with a negative proof, and place it in a 4-tier CI budget.
 4. **`READ-ONLY-AUDIT.md`** — Run an independent, read-only audit on the exact commit SHA over synthetic fixtures and emit a Safe Audit Contract record with honest evidence status and explicit unknowns.
 
 ## Cost per verified outcome and CANI retest
-
-Public leaderboards do not predict performance on your workflow. Track your own models and workflows on the same Scenario Contracts:
 
 ```text
 cost per verified pass = (model spend + CI spend + human review cost) / verified scenario passes
@@ -28,6 +32,4 @@ Treat any number without a baseline, an adoption record, and a 14–30 day retes
 
 ## Want help running this on live operations?
 
-Everything in this kit is complete on its own. Keep it and run it internally for as long as it serves you.
-
-If you later decide you want an independent baseline across live workflows, written guardrails, or ongoing monthly retesting without maintaining the proof loop yourself, [Provable Outcomes](https://provableoutcomes.ai/diagnostic) starts with a free 8–12 minute opportunity assessment that returns the top 3 fixes—including which ones use tools you already pay for. Scope and fixed options live on the [pricing page](https://provableoutcomes.ai/pricing); nothing requires a tool purchase or a sales call to use this kit.
+This kit is complete on its own. If you later want an independent baseline across live workflows or ongoing monthly retesting without maintaining the loop yourself, [Provable Outcomes](https://provableoutcomes.ai/diagnostic) lets you try the synthetic Safe Audit right inside the diagnostic or run a free 8–12 minute assessment that returns your top 3 fixes (including tools you already pay for). Options live on the [pricing page](https://provableoutcomes.ai/pricing)—no call or purchase is required to use this kit.
