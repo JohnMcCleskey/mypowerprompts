@@ -1,0 +1,91 @@
+{
+  "id": "verified-ai-outcomes-kit",
+  "version": "1.1.0",
+  "type": "workflow",
+  "title": "Verified AI Outcomes Kit",
+  "summary": "Self-serve 10-minute run sheet, context rules, RPM scenario contracts, filled synthetic example, explore-then-freeze verification, and read-only safe audits.",
+  "categories": [
+    "operations-intelligence",
+    "workflows",
+    "verification"
+  ],
+  "tags": [
+    "verification",
+    "scenario-contracts",
+    "audit",
+    "playwright",
+    "agents",
+    "operations"
+  ],
+  "maturity": "stable",
+  "author": "Power Prompts",
+  "recommendedModels": [
+    "openai",
+    "anthropic",
+    "gemini"
+  ],
+  "toolProfile": {
+    "mode": "provider-agnostic",
+    "preferredAccess": "read-only-first",
+    "notes": "Run all prompts and checks against synthetic fixtures only, with separate writer, auditor, and deployer roles."
+  },
+  "variables": [
+    {
+      "key": "workflow_name",
+      "label": "One AI-assisted workflow with a function or efficiency gap",
+      "required": true
+    },
+    {
+      "key": "baseline_metric",
+      "label": "Current baseline number (hours, rework rate, turnaround, or cost)",
+      "required": true
+    },
+    {
+      "key": "commit_sha",
+      "label": "Exact 40-character git commit SHA (for the read-only audit step)",
+      "required": false
+    }
+  ],
+  "exports": [
+    {
+      "path": "PROMPT.md",
+      "type": "markdown",
+      "description": "Lead RPM-to-Scenario-Contract builder prompt."
+    },
+    {
+      "path": "README.md",
+      "type": "markdown",
+      "description": "Zero-meeting overview, cost-per-verified-outcome table, and non-pushy bridge."
+    },
+    {
+      "path": "SPRINT.md",
+      "type": "markdown",
+      "description": "10-minute one-sitting run sheet and exit checklist."
+    },
+    {
+      "path": "CONTEXT-RULES.md",
+      "type": "markdown",
+      "description": "Drop-in AGENTS.md, CLAUDE.md, or .cursorrules template."
+    },
+    {
+      "path": "EXPLORE-THEN-FREEZE.md",
+      "type": "markdown",
+      "description": "Explore-then-freeze prompt (<60s test + negative proof) and 4-tier CI budget."
+    },
+    {
+      "path": "READ-ONLY-AUDIT.md",
+      "type": "markdown",
+      "description": "Fresh-session read-only independent audit prompt and Safe Audit checklist."
+    },
+    {
+      "path": "EXAMPLES.md",
+      "type": "markdown",
+      "description": "Filled synthetic example with Scenario Contract JSON, Safe Audit Contract JSON, and evaluator output."
+    },
+    {
+      "path": "EVALS.md",
+      "type": "markdown",
+      "description": "Self-check rubric covering happy-path, edge, and failure cases."
+    }
+  ]
+}

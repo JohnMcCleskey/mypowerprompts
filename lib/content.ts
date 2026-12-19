@@ -27,13 +27,16 @@ const fileOrder = [
   "PROMPT.md",
   "AGENT.md",
   "README.md",
+  "SPRINT.md",
+  "CONTEXT-RULES.md",
+  "EXPLORE-THEN-FREEZE.md",
+  "READ-ONLY-AUDIT.md",
   "SYSTEM.md",
   "STYLE.md",
   "TOOLS.md",
   "MEMORY.md",
   "WORKFLOW.md",
   "LOOP.md",
-  "SPRINT.md",
   "ROUTINES.md",
   "HANDOFFS.md",
   "INPUTS.md",
@@ -189,6 +192,8 @@ function loadFrameworks(): FrameworkItem[] {
 
 function sortPackFiles(names: string[]): string[] {
   return [...names].sort((a, b) => {
+    if (a === "pack.json" && b !== "pack.json") return 1;
+    if (b === "pack.json" && a !== "pack.json") return -1;
     const left = fileOrder.indexOf(a);
     const right = fileOrder.indexOf(b);
     const leftRank = left === -1 ? fileOrder.length : left;
